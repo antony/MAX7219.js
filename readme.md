@@ -81,11 +81,13 @@ init()
 
 ### Config
 
-| Property        | default | options                          | meaning                                                                                          |
-|-----------------|---------|----------------------------------|--------------------------------------------------------------------------------------------------|
-| device          | -       | /dev/spidev0.0                   | spi device path                                                                                  |
-| controllerCount | 1       | 1-8                              | how many individual units you have in your array (1-8)                                           |
-| flip            | none    | none, vertical, horizontal, both | In case you want to flip the array if they are soldered on upside down / back to front (or both) |
+| Property        | default             | options                          | meaning                                                      |
+| --------------- | ------------------- | -------------------------------- | ------------------------------------------------------------ |
+| device          | -                   | /dev/spidev0.0                   | spi device path                                              |
+| controllerCount | 1                   | 1-8                              | how many individual units you have in your array (1-8)       |
+| flip            | none                | none, vertical, horizontal, both | In case you want to flip the array if they are soldered on upside down / back to front (or both) |
+| rotate          | 0                   | 0,90,180,270                     | For default transform, this value is ignored.                |
+| transform       | default 'transform' | custom function                  | see /lib/transformations.js - function transform(matrix,rotate,flip)  - The transform function operates on and returns a matrix. |
 
 ### Scrolling
 
@@ -97,10 +99,11 @@ await m.scroll('HELLO WORLD')
 
 Scroll has the following options:
 
-| Option        | default | type                            | meaning                                                                                          |
-|---------------|---------|---------------------------------|--------------------------------------------------------------------------------------------------|
-| loop          | true    | boolean                         | loop scrolling text endlesssly                                                                                 |
-| speed         | 300     | integer                         | milliseconds delay between next movement                                          |
+| Option   | default | type    | meaning                                                      |
+| -------- | ------- | ------- | ------------------------------------------------------------ |
+| loop     | true    | boolean | loop scrolling text endlesssly                               |
+| speed    | 300     | integer | milliseconds delay between next movement                     |
+| scrollIn | false   | boolean | If true, will prepend the scroll text with one or more spaces where a single space represents each controller.   Behavior is such that this will cause the text will scroll in from a blank display. |
 
 ### Credits
 
