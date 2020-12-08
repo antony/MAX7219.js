@@ -1,7 +1,7 @@
 'use strict'
 
 const Max7219 = require('..')
-const m = new Max7219({ device: '/dev/spidev0.0', reverseDisplayOrdering:false, controllerCount: 4, flip: 'none' })
+const m = new Max7219({ device: '/dev/spidev0.0', reverseDisplayOrdering:true, controllerCount: 4, flip: 'both' })
 
 async function init () {
   //await m.reset(0)
