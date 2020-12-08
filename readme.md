@@ -81,13 +81,14 @@ init()
 
 ### Config
 
-| Property        | default             | options                          | meaning                                                      |
-| --------------- | ------------------- | -------------------------------- | ------------------------------------------------------------ |
-| device          | -                   | /dev/spidev0.0                   | spi device path                                              |
-| controllerCount | 1                   | 1-8                              | how many individual units you have in your array (1-8)       |
-| flip            | none                | none, vertical, horizontal, both | In case you want to flip the array if they are soldered on upside down / back to front (or both) |
-| rotate          | 0                   | 0,90,180,270                     | For default transform, this value is ignored.                |
-| transform       | default 'transform' | custom function                  | see /lib/transformations.js - function transform(matrix,rotate,flip)  - The transform function operates on and returns a matrix. |
+| Property               | default             | options                          | meaning                                                      |
+| ---------------------- | ------------------- | -------------------------------- | ------------------------------------------------------------ |
+| device                 | -                   | /dev/spidev0.0                   | spi device path                                              |
+| controllerCount        | 1                   | 1-8                              | how many individual units you have in your array (1-8)       |
+| flip                   | none                | none, vertical, horizontal, both | In case you want to flip the array if they are soldered on upside down / back to front (or both) |
+| rotate                 | 0                   | 0,90,180,270                     | Support for rotation of display data in 90 degree increments. |
+| transform              | default 'transform' | custom function                  | Support for a user-defined matrix transform function.  **See /lib/transformations.js** for the default implementation. |
+| reverseDisplayOrdering | false               | boolean                          | Under normal circumstances, the first Max7219 in a chain, the one connected directly to a controller, is identified as 'Physical' display #0 and the last max7219 in the chain ,typically the one on the opposite end of a 4 chip module, is considered 'Physical' display #3.   By default, this library addresses these displays in the reversed order meaning the last display in the chain is 'Logical' display #0 and the first display in the chain is Logical display #3 (assuming 4 displays are being used).  There may be cases when a rotation value of 180 (or just a vertical flip) or 270 is used where this ordering needs to be reversed.   This option will force this library to address the displays using their 'Physical' position instead of the 'Logical' position.  **See examples/text2.js** |
 
 ### Scrolling
 

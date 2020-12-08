@@ -13,10 +13,11 @@ async function latest () {
 }
 
 async function init () {
-  await m.reset(0)
-  await m.reset(1)
-  await m.reset(2)
-  await m.reset(3)
+  //await m.reset(0)
+  //await m.reset(1)
+  //await m.reset(2)
+  //await m.reset(3)
+  await m.reset();
   await m.letter(0, '$')
 
   setInterval (async () => {

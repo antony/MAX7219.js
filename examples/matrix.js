@@ -15,7 +15,8 @@ const matrix = [
 ]
 
 async function init () {
-  await m.reset(0)
+  //await m.reset(0)
+  await m.reset();
   await m.set(0, matrix)
 }
 
