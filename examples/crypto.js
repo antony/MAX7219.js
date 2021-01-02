@@ -2,7 +2,7 @@
 
 const Max7219 = require('..')
 const got = require('got')
-const m = new Max7219({ device: '/dev/spidev0.0', controllerCount: 4, flip: 'vertical' })
+const m = new Max7219({ device: '/dev/spidev0.0', controllerCount: 4, flip: 'none' })
 
 async function latest () {
   const { body } = await got('https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD', {
