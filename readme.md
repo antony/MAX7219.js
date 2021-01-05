@@ -100,11 +100,12 @@ await m.scroll('HELLO WORLD')
 
 Scroll has the following options:
 
-| Option   | default | type    | meaning                                                      |
-| -------- | ------- | ------- | ------------------------------------------------------------ |
-| loop     | true    | boolean | loop scrolling text endlesssly                               |
-| speed    | 300     | integer | milliseconds delay between next movement                     |
-| scrollIn | false   | boolean | If true, will prepend the scroll text with one or more spaces where a single space represents each controller.   Behavior is such that this will cause the text will scroll in from a blank display. |
+| Option          | default | type    | meaning                                                      |
+| --------------- | ------- | ------- | ------------------------------------------------------------ |
+| loop            | true    | boolean | loop scrolling text endlesssly                               |
+| speed           | 300     | integer | milliseconds delay between next movement                     |
+| scrollIn        | false   | boolean | If true, will prepend the scroll text with one or more spaces where a single space represents each controller.   Behavior is such that this will cause the text will scroll in from a blank display. |
+| scrollIncrement | 1       | integer | Specifies the number of pixels/columns that will be scrolled each time.  This is useful if you don't want to scroll 1 pixel at a time.  The maximum value is equal to 8 * the controllerCount (4 controllers -> 8 * 4). |
 
 ### Credits
 
