@@ -1,7 +1,7 @@
 'use strict'
 
 const Max7219 = require('..')
-const m = new Max7219({ device: '/dev/spidev0.0', controllerCount: 4, flip: 'none' })
+const m = new Max7219({ device: '/dev/spidev0.0', controllerCount: 4})
 
 const matrix = [
   [0,0,0,0,0,0,0,0],
@@ -16,8 +16,7 @@ const matrix = [
 	
 
 async function init () {
-  //await m.reset(0)
-  await m.reset();
+  await m.resetAll();
   await m.set(0, matrix)
 }
 
