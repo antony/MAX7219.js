@@ -1,6 +1,6 @@
 {
   "name": "max7219-display",
-  "version": "2.0.2",
+  "version": "2.0.1",
   "description": "Abstraction for the MAX7219 display driver controller",
   "main": "index.js",
   "dependencies": {
