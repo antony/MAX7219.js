@@ -1,25 +1,29 @@
 'use strict'
-
-const Max7219 = require('..')
-const m = new Max7219({ device: '/dev/spidev0.0', controllerCount: 4})
 const fetch = require('node-fetch')
+const Max7219 = require('..')
+const controllerCount = 4
 
-async function latest () {
+const m = new Max7219({
+  device: '/dev/spidev0.0',
+  controllerCount
+})
+
+async function latest() {
   const res = await fetch('https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD')
   const body = await res.json()
   return body.USD.toString().split('.')[0].split('')
 }
 
-async function init () {
-  await m.resetAll();
+async function init() {
+  await m.reset()
   await m.letter(0, '$')
 
-  setInterval (async () => {
+  setInterval(async () => {
     const digits = await latest()
 
-    await m.letter(1, digits[0])
-    await m.letter(2, digits[1])
-    await m.letter(3, digits[2])
+    if (controllerCount > 1) await m.letter(1, digits[0])
+    if (controllerCount > 2) await m.letter(2, digits[1])
+    if (controllerCount > 3) await m.letter(3, digits[2])
   }, 15000)
 }
 

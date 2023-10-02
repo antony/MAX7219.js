@@ -277,7 +277,7 @@ var generator = (function () {
     function add_css() {
     	var style = element("style");
     	style.id = "svelte-cq9cel-style";
-    	style.textContent = ".container.svelte-cq9cel.svelte-cq9cel{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vh}.display.svelte-cq9cel.svelte-cq9cel{display:flex}textarea.svelte-cq9cel.svelte-cq9cel{position:absolute;left:-400px}.display.svelte-cq9cel>div.svelte-cq9cel{background-color:black}.led.svelte-cq9cel.svelte-cq9cel{height:32px;width:32px;margin:2px;border-radius:16px;background-color:grey}.lit.svelte-cq9cel.svelte-cq9cel{background-color:red}button.svelte-cq9cel.svelte-cq9cel{margin-top:12px;font-size:18px;padding:12px 24px;border:2px solid darkslategrey;background:none;box-shadow:none;border-radius:0px}button.svelte-cq9cel.svelte-cq9cel:hover{background:darkslategrey;color:white}";
+    	style.textContent = ".container.svelte-cq9cel.svelte-cq9cel{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vh}.display.svelte-cq9cel.svelte-cq9cel{display:flex}textarea.svelte-cq9cel.svelte-cq9cel{position:absolute;left:-400px}.display.svelte-cq9cel>div.svelte-cq9cel{background-color:black}.led.svelte-cq9cel.svelte-cq9cel{height:32px;width:32px;margin:2px;border-radius:16px;background-color:grey}.lit.svelte-cq9cel.svelte-cq9cel{background-color:lime}button.svelte-cq9cel.svelte-cq9cel{margin-top:12px;font-size:18px;padding:12px 24px;border:2px solid darkslategrey;background:none;box-shadow:none;border-radius:0px}button.svelte-cq9cel.svelte-cq9cel:hover{background:darkslategrey;color:white}";
     	append(document_1.head, style);
     }
 
@@ -429,7 +429,7 @@ var generator = (function () {
     			button = element("button");
     			t2 = text(/*buttonText*/ ctx[1]);
     			attr(div0, "class", "display svelte-cq9cel");
-    			textarea.value = textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2]) + "\n\t";
+    			textarea.value = textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2].map(element => element.slice().reverse())) + "\n\t";
     			attr(textarea, "class", "svelte-cq9cel");
     			attr(button, "type", "button");
     			attr(button, "class", "svelte-cq9cel");
@@ -479,7 +479,7 @@ var generator = (function () {
     				each_blocks.length = each_value.length;
     			}
 
-    			if (dirty & /*matrix*/ 4 && textarea_value_value !== (textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2]) + "\n\t")) {
+    			if (dirty & /*matrix*/ 4 && textarea_value_value !== (textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2].map(element => element.slice().reverse())) + "\n\t")) {
     				textarea.value = textarea_value_value;
     			}
 

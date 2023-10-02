@@ -10,7 +10,7 @@
 	</div>
 
 	<textarea bind:this={json}>
-	{JSON.stringify(matrix)}
+	{JSON.stringify(matrix.map(element => element.slice().reverse()))}
 	</textarea>
 
 	<button type="button" on:click={copy}>
@@ -69,7 +69,7 @@
 	}
 	
 	.lit {
-		background-color: red;
+		background-color: lime;
 	}
 
 	button {
