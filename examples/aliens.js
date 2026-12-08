@@ -59,7 +59,7 @@ class Animator {
     this.duration = duration
     this.originalFrames = frames
     this.rotate = rotate
-    this.frames = [...frames]
+    this.frames = [...this.originalFrames]
     this.interval = null
   }
 
@@ -78,7 +78,7 @@ class Animator {
 
   start() {
     this.stop()
-    this.frames = this.originalFrames
+    this.frames = [...this.originalFrames]
     Animator.animate(this)
     this.interval = setInterval(Animator.animate, this.duration, this)
   }
