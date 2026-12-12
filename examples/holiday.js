@@ -2,12 +2,12 @@
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 const Max7219 = require('..')
 const controllerCount = 4
-const rotate = 180
+const rotate = 270
 
 const m = new Max7219({
   font: "cp437",
   device: '/dev/spidev0.0',
-  reverseDisplayOrdering: true,
+  reverseDisplayOrdering: false,
   controllerCount,
   flip: 'none',
   rotate

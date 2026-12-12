@@ -1,7 +1,7 @@
 'use strict'
 const Max7219 = require('..')
 const controllerCount = 4
-const rotate = 0
+const rotate = 270
 
 const m = new Max7219({
   device: '/dev/spidev0.0',

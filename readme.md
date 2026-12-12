@@ -108,7 +108,7 @@ Scroll has the following options:
 | scrollIn        | false   | boolean                                  | If true, will prepend the scroll text with one or more spaces where a single space represents each controller.   Behavior is such that this will cause the text will scroll in from a blank display. |
 | scrollIncrement | 1       | 1- 8 * controllerCount                   | Specifies the number of pixels/columns that will be scrolled each time.  This is useful if you don't want to scroll 1 pixel at a time.  The maximum value is equal to 8 * the controllerCount (4 controllers -> 8 * 4). |
 | glyphFlip       | 'none'  | 'none', 'vertical', 'horizontal', 'both' | In case you want to flip the array if they are soldered on upside down / back to front (or both).  There are sometimes cases where a user might want to flip each character prior to loading into the scroll buffer.   This option facilitates this. |
-| glyphRotate     | 0       | 0,90,180,270                             | By default, glyph text in a font is set for 90 degree rotation.  There are sometimes cases where a user might want to rotate each character prior to loading into the scroll buffer.   This option facilitates this. |
+| glyphRotate     | 0       | 0,90,180,270                             | By default, glyph text in a font is set to use the rotation value of the display (0).  There are sometimes cases where a user might want to rotate each character prior to loading into the scroll buffer.   This option facilitates this. |
 
 ### Credits
 

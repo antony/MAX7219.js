@@ -4,7 +4,8 @@ const controllerCount = 4
 
 const m = new Max7219({
   device: '/dev/spidev0.0',
-  controllerCount
+  controllerCount,
+  rotate:270
 })
 
 async function init() {

@@ -4,7 +4,7 @@ const controllerCount = 4
 
 const m = new Max7219({
   device: '/dev/spidev0.0',
-  reverseDisplayOrdering: true,
+  reverseDisplayOrdering: false,
   controllerCount,
   flip: 'both'
 })

@@ -2,7 +2,7 @@
 const delay = ms => new Promise(r => setTimeout(r, ms))
 const Max7219 = require('..')
 const controllerCount = 4
-const rotate = 0
+const rotate = 270
 const setRotate = rotate
 
 const m = new Max7219({

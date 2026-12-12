@@ -2,7 +2,7 @@
 const Max7219 = require('..')
 const controllerCount = 4
 
-const m = new Max7219({ device: '/dev/spidev0.0', reverseDisplayOrdering: true, controllerCount, rotate: 180 })
+const m = new Max7219({ device: '/dev/spidev0.0', reverseDisplayOrdering: false, controllerCount, rotate: 180 })
 
 async function init () {
   await m.reset()

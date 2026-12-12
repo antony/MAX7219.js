@@ -5,10 +5,12 @@ const controllerCount = 4
 
 const m = new Max7219({
   device: '/dev/spidev0.0',
-  controllerCount
+  controllerCount,
+  rotate:270
 })
 
 async function latest() {
+  // 2026-12-12 - Now requires an API key.
   const res = await fetch('https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD')
   const body = await res.json()
   return body.USD.toString().split('.')[0].split('')

@@ -5,7 +5,8 @@ const controllerCount = 4
 const m = new Max7219({
   device: '/dev/spidev0.0',
   controllerCount,
-  reverseDisplayOrdering: false
+  reverseDisplayOrdering: true,
+  rotate:90
 })
 
 async function init() {
@@ -14,7 +15,7 @@ async function init() {
     scrollIn: true,
     loop: false,
     speed: 100,
-    glyphRotate: 90,
+    glyphRotate: 270,
     glpyhFlip: 'vertical'
   })
   await m.reset()
