@@ -4,6 +4,15 @@
   "description": "Abstraction for the MAX7219 display driver controller",
   "main": "index.js",
   "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "docs/",
+    "docs-2026-editor/",
+    "lib/",
+    "test/",
+    "examples/"
+  ],
   "dependencies": {
     "pi-spi": "^1.2.1"
   },
