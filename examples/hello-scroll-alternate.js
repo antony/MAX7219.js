@@ -1,16 +1,30 @@
 'use strict'
-
-const Max7219 = require('..')
+const { Max7219, TransformBuilder } = require('..')
 const controllerCount = 4
 
-const m = new Max7219({ device: '/dev/spidev0.0', controllerCount, reversedDisplayOrdering: true, flip: 'both', rotate: 180})
+// Legacy `flip: 'both'` followed by `rotate: 180` (90° CW in transformations.js)
+const transform = new TransformBuilder()
+  .flipBoth()
+  .clockwise90()
+  .build()
 
-async function init () {
+const m = new Max7219({
+  device: '/dev/spidev0.0',
+  controllerCount,
+  reverseControllerOrder: false,
+  transform
+})
+
+async function init() {
   for (let i = 0; i < controllerCount; i++) {
     await m.reset(i)
   }
-  await m.scroll('HELLO WORLD',{scrollIn: true, loop: false, speed: 100})
-  await m.resetAll();
+  await m.scroll('HELLO WORLD', {
+    scrollIn: true,
+    loop: false,
+    speed: 100
+  })
+  await m.reset()
 }
 
 init()

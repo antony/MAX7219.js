@@ -55,6 +55,14 @@ var generator = (function () {
         else if (node.getAttribute(attribute) !== value)
             node.setAttribute(attribute, value);
     }
+    function set_style(node, key, value, important) {
+        if (value === null) {
+            node.style.removeProperty(key);
+        }
+        else {
+            node.style.setProperty(key, value, important ? 'important' : '');
+        }
+    }
     function children(element) {
         return Array.from(element.childNodes);
     }
@@ -94,8 +102,6 @@ var generator = (function () {
             return;
         flushing = true;
         do {
-            // first, call beforeUpdate functions
-            // and update components
             for (let i = 0; i < dirty_components.length; i += 1) {
                 const component = dirty_components[i];
                 set_current_component(component);
@@ -105,13 +111,9 @@ var generator = (function () {
             dirty_components.length = 0;
             while (binding_callbacks.length)
                 binding_callbacks.pop()();
-            // then, once components are updated, call
-            // afterUpdate functions. This may cause
-            // subsequent updates...
             for (let i = 0; i < render_callbacks.length; i += 1) {
                 const callback = render_callbacks[i];
                 if (!seen_callbacks.has(callback)) {
-                    // ...so guard against infinite loops
                     seen_callbacks.add(callback);
                     callback();
                 }
@@ -151,15 +153,12 @@ var generator = (function () {
     function mount_component(component, target, anchor) {
         const { fragment, on_mount, on_destroy, after_update } = component.$$;
         fragment && fragment.m(target, anchor);
-        // onMount happens before the initial afterUpdate
         add_render_callback(() => {
             const new_on_destroy = on_mount.map(run).filter(is_function);
             if (on_destroy) {
                 on_destroy.push(...new_on_destroy);
             }
             else {
-                // Edge case - component was destroyed immediately,
-                // most likely as a result of a binding initialising
                 run_all(new_on_destroy);
             }
             component.$$.on_mount = [];
@@ -171,8 +170,6 @@ var generator = (function () {
         if ($$.fragment !== null) {
             run_all($$.on_destroy);
             $$.fragment && $$.fragment.d(detaching);
-            // TODO null out other refs, including component.$$ (but need to
-            // preserve final state?)
             $$.on_destroy = $$.fragment = null;
             $$.ctx = [];
         }
@@ -192,18 +189,15 @@ var generator = (function () {
         const $$ = component.$$ = {
             fragment: null,
             ctx: null,
-            // state
             props,
             update: noop,
             not_equal,
             bound: blank_object(),
-            // lifecycle
             on_mount: [],
             on_destroy: [],
             before_update: [],
             after_update: [],
             context: new Map(parent_component ? parent_component.$$.context : []),
-            // everything else
             callbacks: blank_object(),
             dirty,
             skip_bound: false
@@ -224,17 +218,14 @@ var generator = (function () {
         $$.update();
         ready = true;
         run_all($$.before_update);
-        // `false` as a special case of no DOM component
         $$.fragment = create_fragment ? create_fragment($$.ctx) : false;
         if (options.target) {
             if (options.hydrate) {
                 const nodes = children(options.target);
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                 $$.fragment && $$.fragment.l(nodes);
                 nodes.forEach(detach);
             }
             else {
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                 $$.fragment && $$.fragment.c();
             }
             if (options.intro)
@@ -244,9 +235,6 @@ var generator = (function () {
         }
         set_current_component(parent_component);
     }
-    /**
-     * Base class for Svelte components. Used when dev=false.
-     */
     class SvelteComponent {
         $destroy() {
             destroy_component(this, 1);
@@ -277,39 +265,93 @@ var generator = (function () {
     function add_css() {
     	var style = element("style");
     	style.id = "svelte-cq9cel-style";
-    	style.textContent = ".container.svelte-cq9cel.svelte-cq9cel{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vh}.display.svelte-cq9cel.svelte-cq9cel{display:flex}textarea.svelte-cq9cel.svelte-cq9cel{position:absolute;left:-400px}.display.svelte-cq9cel>div.svelte-cq9cel{background-color:black}.led.svelte-cq9cel.svelte-cq9cel{height:32px;width:32px;margin:2px;border-radius:16px;background-color:grey}.lit.svelte-cq9cel.svelte-cq9cel{background-color:red}button.svelte-cq9cel.svelte-cq9cel{margin-top:12px;font-size:18px;padding:12px 24px;border:2px solid darkslategrey;background:none;box-shadow:none;border-radius:0px}button.svelte-cq9cel.svelte-cq9cel:hover{background:darkslategrey;color:white}";
+    	style.textContent = ".container.svelte-cq9cel.svelte-cq9cel{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vh}.color-picker.svelte-cq9cel.svelte-cq9cel{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-family:Arial, sans-serif;font-size:18px}.swatch.svelte-cq9cel.svelte-cq9cel{width:24px;height:24px;padding:0;margin:0;border-radius:50%;border:2px solid #555;cursor:pointer}.swatch.svelte-cq9cel.svelte-cq9cel:hover{background:initial}.swatch.selected.svelte-cq9cel.svelte-cq9cel{border:3px solid black;transform:scale(1.15)}.display.svelte-cq9cel.svelte-cq9cel{display:flex}.controls.svelte-cq9cel.svelte-cq9cel{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.output-option.svelte-cq9cel.svelte-cq9cel{margin-top:12px;font:400 18px Arial, sans-serif;color:Buttontext;display:flex;align-items:center;gap:8px;cursor:pointer}.output-option.svelte-cq9cel input.svelte-cq9cel{width:16px;height:16px;cursor:pointer}textarea.svelte-cq9cel.svelte-cq9cel{position:absolute;left:-400px}.display.svelte-cq9cel>div.svelte-cq9cel{background-color:black}.led.svelte-cq9cel.svelte-cq9cel{height:32px;width:32px;margin:2px;border-radius:16px;background-color:grey}.lit.svelte-cq9cel.svelte-cq9cel{background-color:var(--led-color, lime)}button.svelte-cq9cel.svelte-cq9cel{margin-top:12px;font-family:Arial, sans-serif;font-size:18px;padding:12px 24px;border:2px solid darkslategrey;background:none;box-shadow:none;border-radius:0px}button.svelte-cq9cel.svelte-cq9cel:hover{background:darkslategrey;color:white}";
     	append(document_1.head, style);
+    }
+
+    function get_each_context_color(ctx, list, i) {
+    	const child_ctx = ctx.slice();
+    	child_ctx[17] = list[i];
+    	return child_ctx;
     }
 
     function get_each_context(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[7] = list[i];
-    	child_ctx[9] = i;
+    	child_ctx[18] = list[i];
+    	child_ctx[20] = i;
     	return child_ctx;
     }
 
     function get_each_context_1(ctx, list, i) {
     	const child_ctx = ctx.slice();
-    	child_ctx[10] = list[i];
-    	child_ctx[12] = i;
+    	child_ctx[21] = list[i];
+    	child_ctx[23] = i;
     	return child_ctx;
     }
 
-    // (5:3) {#each r as c, i2}
+    function serialize_matrix(matrix, rotateOutputCW) {
+    	const out = rotateOutputCW
+    		? matrix.map((_, row) => matrix[0].map((__, col) => matrix[row][7 - col]))
+    		: matrix.map((_, row) => matrix[0].map((__, col) => matrix[7 - col][7 - row]));
+    	return "\n\t" + JSON.stringify(out) + "\n\t";
+    }
+
+    function create_swatch_block(ctx) {
+    	let button;
+    	let mounted;
+    	let dispose;
+
+    	function click_handler() {
+    		return /*click_handler_swatch*/ ctx[9](/*color*/ ctx[17].value);
+    	}
+
+    	return {
+    		c() {
+    			button = element("button");
+    			attr(button, "type", "button");
+    			attr(button, "class", "swatch svelte-cq9cel");
+    			attr(button, "title", /*color*/ ctx[17].name);
+    			attr(button, "aria-label", /*color*/ ctx[17].name);
+    			set_style(button, "background-color", /*color*/ ctx[17].value);
+    			toggle_class(button, "selected", /*ledColor*/ ctx[3] === /*color*/ ctx[17].value);
+    		},
+    		m(target, anchor) {
+    			insert(target, button, anchor);
+
+    			if (!mounted) {
+    				dispose = listen(button, "click", click_handler);
+    				mounted = true;
+    			}
+    		},
+    		p(new_ctx, dirty) {
+    			ctx = new_ctx;
+
+    			if (dirty & /*ledColor*/ 8) {
+    				toggle_class(button, "selected", /*ledColor*/ ctx[3] === /*color*/ ctx[17].value);
+    			}
+    		},
+    		d(detaching) {
+    			if (detaching) detach(button);
+    			mounted = false;
+    			dispose();
+    		}
+    	};
+    }
+
     function create_each_block_1(ctx) {
     	let div;
     	let mounted;
     	let dispose;
 
     	function click_handler() {
-    		return /*click_handler*/ ctx[5](/*i*/ ctx[9], /*i2*/ ctx[12]);
+    		return /*click_handler_led*/ ctx[10](/*i*/ ctx[20], /*i2*/ ctx[23]);
     	}
 
     	return {
     		c() {
     			div = element("div");
     			attr(div, "class", "led svelte-cq9cel");
-    			toggle_class(div, "lit", /*matrix*/ ctx[2][/*i*/ ctx[9]][/*i2*/ ctx[12]] === 1);
+    			toggle_class(div, "lit", /*matrix*/ ctx[4][/*i*/ ctx[20]][/*i2*/ ctx[23]] === 1);
     		},
     		m(target, anchor) {
     			insert(target, div, anchor);
@@ -322,8 +364,8 @@ var generator = (function () {
     		p(new_ctx, dirty) {
     			ctx = new_ctx;
 
-    			if (dirty & /*matrix*/ 4) {
-    				toggle_class(div, "lit", /*matrix*/ ctx[2][/*i*/ ctx[9]][/*i2*/ ctx[12]] === 1);
+    			if (dirty & /*matrix*/ 16) {
+    				toggle_class(div, "lit", /*matrix*/ ctx[4][/*i*/ ctx[20]][/*i2*/ ctx[23]] === 1);
     			}
     		},
     		d(detaching) {
@@ -334,11 +376,10 @@ var generator = (function () {
     	};
     }
 
-    // (3:2) {#each matrix as r, i}
     function create_each_block(ctx) {
     	let div;
     	let t;
-    	let each_value_1 = /*r*/ ctx[7];
+    	let each_value_1 = /*r*/ ctx[18];
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value_1.length; i += 1) {
@@ -366,8 +407,8 @@ var generator = (function () {
     			append(div, t);
     		},
     		p(ctx, dirty) {
-    			if (dirty & /*matrix, toggle*/ 12) {
-    				each_value_1 = /*r*/ ctx[7];
+    			if (dirty & /*matrix, toggle*/ 144) {
+    				each_value_1 = /*r*/ ctx[18];
     				let i;
 
     				for (i = 0; i < each_value_1.length; i += 1) {
@@ -397,17 +438,46 @@ var generator = (function () {
     }
 
     function create_fragment(ctx) {
-    	let div1;
+    	let div3;
     	let div0;
+    	let span;
     	let t0;
+    	let t1;
+    	let div1;
+    	let t2;
     	let textarea;
     	let textarea_value_value;
-    	let t1;
-    	let button;
-    	let t2;
+    	let t3;
+    	let div2;
+    	let button0;
+    	let t4;
+    	let t5;
+    	let button1;
+    	let t6;
+    	let t7;
+    	let button2;
+    	let t8;
+    	let t9;
+    	let button3;
+    	let t10;
+    	let t11;
+    	let button4;
+    	let t12;
+    	let t13;
+    	let label;
+    	let input;
+    	let t14;
     	let mounted;
     	let dispose;
-    	let each_value = /*matrix*/ ctx[2];
+
+    	let swatch_values = /*colors*/ ctx[5];
+    	let swatch_blocks = [];
+
+    	for (let i = 0; i < swatch_values.length; i += 1) {
+    		swatch_blocks[i] = create_swatch_block(get_each_context_color(ctx, swatch_values, i));
+    	}
+
+    	let each_value = /*matrix*/ ctx[4];
     	let each_blocks = [];
 
     	for (let i = 0; i < each_value.length; i += 1) {
@@ -416,48 +486,134 @@ var generator = (function () {
 
     	return {
     		c() {
-    			div1 = element("div");
+    			div3 = element("div");
     			div0 = element("div");
+    			span = element("span");
+    			t0 = text("Select LEDs color:");
+
+    			for (let i = 0; i < swatch_blocks.length; i += 1) {
+    				swatch_blocks[i].c();
+    			}
+
+    			t1 = space();
+    			div1 = element("div");
 
     			for (let i = 0; i < each_blocks.length; i += 1) {
     				each_blocks[i].c();
     			}
 
-    			t0 = space();
+    			t2 = space();
     			textarea = element("textarea");
-    			t1 = space();
-    			button = element("button");
-    			t2 = text(/*buttonText*/ ctx[1]);
-    			attr(div0, "class", "display svelte-cq9cel");
-    			textarea.value = textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2]) + "\n\t";
+    			t3 = space();
+    			div2 = element("div");
+    			button0 = element("button");
+    			t4 = text("Rotate 90° CCW");
+    			t5 = space();
+    			button1 = element("button");
+    			t6 = text("Rotate 90° CW");
+    			t7 = space();
+    			button2 = element("button");
+    			t8 = text("Invert");
+    			t9 = space();
+    			button3 = element("button");
+    			t10 = text("Clear");
+    			t11 = space();
+    			button4 = element("button");
+    			t12 = text(/*buttonText*/ ctx[1]);
+    			t13 = space();
+    			label = element("label");
+    			input = element("input");
+    			t14 = text(" Rotate exported matrix 90° CCW (for CW wired displays)");
+    			attr(span, "class", "svelte-cq9cel");
+    			attr(div0, "class", "color-picker svelte-cq9cel");
+    			attr(div1, "class", "display svelte-cq9cel");
+    			set_style(div1, "--led-color", /*ledColor*/ ctx[3]);
+    			textarea.value = textarea_value_value = serialize_matrix(/*matrix*/ ctx[4], /*rotateOutputCW*/ ctx[2]);
     			attr(textarea, "class", "svelte-cq9cel");
-    			attr(button, "type", "button");
-    			attr(button, "class", "svelte-cq9cel");
-    			attr(div1, "class", "container svelte-cq9cel");
+    			attr(button0, "type", "button");
+    			attr(button0, "class", "svelte-cq9cel");
+    			attr(button1, "type", "button");
+    			attr(button1, "class", "svelte-cq9cel");
+    			attr(button2, "type", "button");
+    			attr(button2, "class", "svelte-cq9cel");
+    			attr(button3, "type", "button");
+    			attr(button3, "class", "svelte-cq9cel");
+    			attr(button4, "type", "button");
+    			attr(button4, "class", "svelte-cq9cel");
+    			attr(div2, "class", "controls svelte-cq9cel");
+    			attr(input, "type", "checkbox");
+    			attr(input, "class", "svelte-cq9cel");
+    			attr(label, "class", "output-option svelte-cq9cel");
+    			attr(div3, "class", "container svelte-cq9cel");
     		},
     		m(target, anchor) {
-    			insert(target, div1, anchor);
-    			append(div1, div0);
+    			insert(target, div3, anchor);
+    			append(div3, div0);
+    			append(div0, span);
+    			append(span, t0);
 
-    			for (let i = 0; i < each_blocks.length; i += 1) {
-    				each_blocks[i].m(div0, null);
+    			for (let i = 0; i < swatch_blocks.length; i += 1) {
+    				swatch_blocks[i].m(div0, null);
     			}
 
-    			append(div1, t0);
-    			append(div1, textarea);
-    			/*textarea_binding*/ ctx[6](textarea);
-    			append(div1, t1);
-    			append(div1, button);
-    			append(button, t2);
+    			append(div3, t1);
+    			append(div3, div1);
+
+    			for (let i = 0; i < each_blocks.length; i += 1) {
+    				each_blocks[i].m(div1, null);
+    			}
+
+    			append(div3, t2);
+    			append(div3, textarea);
+    			/*textarea_binding*/ ctx[11](textarea);
+    			append(div3, t3);
+    			append(div3, div2);
+    			append(div2, button0);
+    			append(button0, t4);
+    			append(div2, t5);
+    			append(div2, button1);
+    			append(button1, t6);
+    			append(div2, t7);
+    			append(div2, button2);
+    			append(button2, t8);
+    			append(div2, t9);
+    			append(div2, button3);
+    			append(button3, t10);
+    			append(div2, t11);
+    			append(div2, button4);
+    			append(button4, t12);
+    			append(div3, t13);
+    			append(div3, label);
+    			append(label, input);
+    			input.checked = /*rotateOutputCW*/ ctx[2];
+    			append(label, t14);
 
     			if (!mounted) {
-    				dispose = listen(button, "click", /*copy*/ ctx[4]);
+    				dispose = [
+    					listen(button0, "click", /*rotateCounterClockwise*/ ctx[12]),
+    					listen(button1, "click", /*rotateClockwise*/ ctx[13]),
+    					listen(button2, "click", /*invert*/ ctx[14]),
+    					listen(button3, "click", /*clear*/ ctx[15]),
+    					listen(button4, "click", /*copy*/ ctx[8]),
+    					listen(input, "change", /*input_change_handler*/ ctx[16])
+    				];
     				mounted = true;
     			}
     		},
     		p(ctx, [dirty]) {
-    			if (dirty & /*matrix, toggle*/ 12) {
-    				each_value = /*matrix*/ ctx[2];
+    			if (dirty & /*colors, ledColor*/ 40) {
+    				swatch_values = /*colors*/ ctx[5];
+    				for (let i = 0; i < swatch_blocks.length; i += 1) {
+    					swatch_blocks[i].p(get_each_context_color(ctx, swatch_values, i), dirty);
+    				}
+    			}
+
+    			if (dirty & /*ledColor*/ 8) {
+    				set_style(div1, "--led-color", /*ledColor*/ ctx[3]);
+    			}
+
+    			if (dirty & /*matrix, toggle*/ 144) {
+    				each_value = /*matrix*/ ctx[4];
     				let i;
 
     				for (i = 0; i < each_value.length; i += 1) {
@@ -468,7 +624,7 @@ var generator = (function () {
     					} else {
     						each_blocks[i] = create_each_block(child_ctx);
     						each_blocks[i].c();
-    						each_blocks[i].m(div0, null);
+    						each_blocks[i].m(div1, null);
     					}
     				}
 
@@ -479,31 +635,66 @@ var generator = (function () {
     				each_blocks.length = each_value.length;
     			}
 
-    			if (dirty & /*matrix*/ 4 && textarea_value_value !== (textarea_value_value = "\n\t" + JSON.stringify(/*matrix*/ ctx[2]) + "\n\t")) {
+    			if (dirty & /*matrix, rotateOutputCW*/ 20 && textarea_value_value !== (textarea_value_value = serialize_matrix(/*matrix*/ ctx[4], /*rotateOutputCW*/ ctx[2]))) {
     				textarea.value = textarea_value_value;
     			}
 
-    			if (dirty & /*buttonText*/ 2) set_data(t2, /*buttonText*/ ctx[1]);
+    			if (dirty & /*buttonText*/ 2) set_data(t12, /*buttonText*/ ctx[1]);
+
+    			if (dirty & /*rotateOutputCW*/ 4) {
+    				input.checked = /*rotateOutputCW*/ ctx[2];
+    			}
     		},
     		i: noop,
     		o: noop,
     		d(detaching) {
-    			if (detaching) detach(div1);
+    			if (detaching) detach(div3);
+    			destroy_each(swatch_blocks, detaching);
     			destroy_each(each_blocks, detaching);
-    			/*textarea_binding*/ ctx[6](null);
+    			/*textarea_binding*/ ctx[11](null);
     			mounted = false;
-    			dispose();
+    			run_all(dispose);
     		}
     	};
     }
 
     function instance($$self, $$props, $$invalidate) {
+    	const colors = [
+    		{ name: "Green", value: "lime" },
+    		{ name: "Red", value: "#ff2a2a" },
+    		{ name: "Yellow", value: "#ffd000" },
+    		{ name: "Blue", value: "#2997ff" },
+    		{ name: "White", value: "#ffffff" }
+    	];
+
     	let json;
     	let buttonText = "Copy Matrix to Clipboard";
-    	const matrix = new Array(8).fill(0).map(r => new Array(8).fill(0));
+    	let rotateOutputCW = false;
+    	let ledColor = "lime";
+    	let matrix = new Array(8).fill(0).map(r => new Array(8).fill(0));
+
+    	function selectColor(color) {
+    		$$invalidate(3, ledColor = color);
+    	}
 
     	function toggle(r, c) {
-    		$$invalidate(2, matrix[r][c] = matrix[r][c] ? 0 : 1, matrix);
+    		$$invalidate(4, matrix[r][c] = matrix[r][c] ? 0 : 1, matrix);
+    	}
+
+    	function rotateClockwise() {
+    		$$invalidate(4, matrix = matrix.map((_, x) => matrix[0].map((__, y) => matrix[y][7 - x])));
+    	}
+
+    	function rotateCounterClockwise() {
+    		$$invalidate(4, matrix = matrix.map((_, x) => matrix[0].map((__, y) => matrix[7 - y][x])));
+    	}
+
+    	function invert() {
+    		$$invalidate(4, matrix = matrix.map(row => row.map(cell => cell ? 0 : 1)));
+    	}
+
+    	function clear() {
+    		$$invalidate(4, matrix = new Array(8).fill(0).map(() => new Array(8).fill(0)));
     	}
 
     	function copy() {
@@ -519,7 +710,8 @@ var generator = (function () {
     		);
     	}
 
-    	const click_handler = (i, i2) => toggle(i, i2);
+    	const click_handler_swatch = color => selectColor(color);
+    	const click_handler_led = (i, i2) => toggle(i, i2);
 
     	function textarea_binding($$value) {
     		binding_callbacks[$$value ? "unshift" : "push"](() => {
@@ -528,7 +720,30 @@ var generator = (function () {
     		});
     	}
 
-    	return [json, buttonText, matrix, toggle, copy, click_handler, textarea_binding];
+    	function input_change_handler() {
+    		rotateOutputCW = this.checked;
+    		$$invalidate(2, rotateOutputCW);
+    	}
+
+    	return [
+    		json,
+    		buttonText,
+    		rotateOutputCW,
+    		ledColor,
+    		matrix,
+    		colors,
+    		selectColor,
+    		toggle,
+    		copy,
+    		click_handler_swatch,
+    		click_handler_led,
+    		textarea_binding,
+    		rotateCounterClockwise,
+    		rotateClockwise,
+    		invert,
+    		clear,
+    		input_change_handler
+    	];
     }
 
     class Generator extends SvelteComponent {

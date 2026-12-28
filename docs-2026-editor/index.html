@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAX7219 LED Matrix Editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">MAX7219 LED Matrix Editor</div>
+    <div class="color-picker">
+      <span>Select LEDs color:</span>
+      <div id="colorBar" class="color-swatches"></div>
+      <button type="button" id="btnAbout" class="about-btn">About</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Library Panel -->
+    <aside class="panel library-panel">
+      <h2>Library</h2>
+      <div class="accordion">
+        <div class="accordion-header active" data-set="set1a" role="button" tabindex="0">
+          <span>Set 1A: Digits</span>
+          <button type="button" class="add-all-btn" data-add-set="set1a" title="Append all Set 1A Digits to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body open" id="lib-set1a"></div>
+
+        <div class="accordion-header" data-set="set1b" role="button" tabindex="0">
+          <span>Set 1B: Letters</span>
+          <button type="button" class="add-all-btn" data-add-set="set1b" title="Append all Set 1B Letters to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set1b"></div>
+
+        <div class="accordion-header" data-set="set1c" role="button" tabindex="0">
+          <span>Set 1C: Signs</span>
+          <button type="button" class="add-all-btn" data-add-set="set1c" title="Append all Set 1C Signs to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set1c"></div>
+
+        <div class="accordion-header" data-set="set2a" role="button" tabindex="0">
+          <span>Set 2A: Digits</span>
+          <button type="button" class="add-all-btn" data-add-set="set2a" title="Append all Set 2A Digits to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set2a"></div>
+
+        <div class="accordion-header" data-set="set2b" role="button" tabindex="0">
+          <span>Set 2B: Letters</span>
+          <button type="button" class="add-all-btn" data-add-set="set2b" title="Append all Set 2B Letters to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set2b"></div>
+
+        <div class="accordion-header" data-set="set2c" role="button" tabindex="0">
+          <span>Set 2C: Signs</span>
+          <button type="button" class="add-all-btn" data-add-set="set2c" title="Append all Set 2C Signs to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set2c"></div>
+
+        <div class="accordion-header" data-set="set2d" role="button" tabindex="0">
+          <span>Set 2D: Other</span>
+          <button type="button" class="add-all-btn" data-add-set="set2d" title="Append all Set 2D Other glyphs to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set2d"></div>
+
+        <div class="accordion-header" data-set="set3a" role="button" tabindex="0">
+          <span>Set 3A: Digits</span>
+          <button type="button" class="add-all-btn" data-add-set="set3a" title="Append Set 3A Digits to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set3a"></div>
+
+        <div class="accordion-header" data-set="set3b" role="button" tabindex="0">
+          <span>Set 3B: Icons</span>
+          <button type="button" class="add-all-btn" data-add-set="set3b" title="Append Set 3B Icons to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set3b"></div>
+        <div class="accordion-header" data-set="set3c" role="button" tabindex="0">
+          <span>Set 3C: Extra Icons</span>
+          <button type="button" class="add-all-btn" data-add-set="set3c" title="Append Set 3C Extra Icons to timeline">+ Add All</button>
+        </div>
+        <div class="accordion-body" id="lib-set3c"></div>
+      </div>
+    </aside>
+
+    <!-- Center 8x8 Matrix Editor -->
+    <section class="panel editor-panel">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button type="button" id="btnUp" title="Shift Up">▲ Up</button>
+          <button type="button" id="btnDown" title="Shift Down">▼ Down</button>
+          <button type="button" id="btnLeft" title="Shift Left">◀ Left</button>
+          <button type="button" id="btnRight" title="Shift Right">▶ Right</button>
+          <label class="wrap-option" title="Wrap shifted row/column around to the opposite edge">
+            <input type="checkbox" id="chkWrapShift" />
+            <span>Wrap</span>
+          </label>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btnRotateCCW" title="Rotate 90° CCW">↺ 90° CCW</button>
+          <button type="button" id="btnRotateCW" title="Rotate 90° CW">↻ 90° CW</button>
+          <button type="button" id="btnInvert" title="Invert LEDs">⇄ Invert</button>
+          <button type="button" id="btnFill" title="Fill All">■ Fill</button>
+          <button type="button" id="btnClear" title="Clear All">□ Clear</button>
+        </div>
+      </div>
+
+      <div class="matrix-wrapper">
+        <table id="matrixTable" class="matrix-table" aria-label="8x8 LED Matrix"></table>
+      </div>
+
+      <!-- Insert / Update / Delete + Live HEX Readout directly below matrix -->
+      <div class="matrix-actions-bar">
+        <button type="button" id="btnInsert" class="primary">Insert</button>
+        <button type="button" id="btnUpdate">Update</button>
+        <button type="button" id="btnDelete">Delete</button>
+        <label class="hex-readout" for="liveHexInput">
+          <span>HEX</span>
+          <input type="text" id="liveHexInput" value="0x0000000000000000n" spellcheck="false" title="Current 64-bit hex value (edit or paste to load onto board)" />
+        </label>
+      </div>
+
+      <label class="cw-option">
+        <input type="checkbox" id="chkRotateCW" />
+        <span>Rotate exported matrix 90° CCW (for CW wired displays)</span>
+      </label>
+      
+      <p class="editor-credit">
+        Inspired by the original
+        <a href="https://xantorohara.github.io/led-matrix-editor" target="_blank" rel="noopener noreferrer">LED Matrix Editor</a>
+        by xantorohara • Adapted for MAX7219 JavaScript matrices
+      </p>
+      
+    </section>
+
+    <!-- Right Code Output Panel -->
+    <section class="panel code-panel">
+      <div class="format-row">
+        <label for="exportScope">Export Scope:</label>
+        <select id="exportScope">
+          <option value="single" selected>Active Frame</option>
+          <option value="all">All Frames (Timeline)</option>
+        </select>
+      </div>
+
+      <div class="format-row">
+        <label for="exportFormat">Export Format:</label>
+        <select id="exportFormat">
+          <option value="matrix" selected>8x8 2D Matrix ([[0,1...]])</option>
+          <option value="bigint">64-bit BigInt (0x...n)</option>
+          <option value="hexByteRows">Hex Byte Array ([0x00...])</option>
+          <option value="binByteRows">Binary Byte Array ([0b00000000...])</option>
+          <option value="decRows">Decimal Byte Array ([0...255])</option>
+          <option value="jsonBigint">JSON 64-bit BigInt ('0x...n')</option>
+          <option value="hexRows">JSON Hex Array (['0x00'...])</option>
+          <option value="binRows">JSON Binary Array (['0b00000000'...])</option>
+        </select>
+      </div>
+
+      <label class="export-option">
+        <input type="checkbox" id="chkMultilineElements" checked />
+        <span>Add newlines?</span>
+      </label>
+
+      <h2>Max7219Matrix JavaScript Code</h2>
+      <textarea id="codeOutput" spellcheck="false"></textarea>
+
+      <div class="code-actions">
+        <button type="button" id="btnCopy" class="primary">Copy to Clipboard</button>
+        <span id="copyStatus" class="status-text"></span>
+      </div>
+      <p class="hint">Tip: Click <strong>Update</strong> to refresh the exported code, or paste code above and click outside the box to import.</p>
+    </section>
+  </main>
+  <!--
+  <footer class="site-footer">
+    <span>
+      Inspired by the original
+      <a href="https://xantorohara.github.io/led-matrix-editor" target="_blank" rel="noopener noreferrer">LED Matrix Editor</a>
+      by xantorohara • Adapted for MAX7219 JavaScript matrices
+    </span>
+  </footer>
+  -->
+  <!-- Lightweight About Dialog -->
+  <dialog id="aboutDialog" class="about-dialog">
+    <div class="about-header">
+      <h3>About MAX7219 LED Matrix Editor</h3>
+      <button type="button" id="btnCloseAbout" aria-label="Close">✕</button>
+    </div>
+    <p>
+      An interactive 8×8 LED matrix and frame-animation editor built for JavaScript MAX7219 projects.
+    </p>
+    <ul>
+      <li><strong>Draw &amp; Edit:</strong> Click or drag across LEDs, or click row/column numbers to toggle an entire line.</li>
+      <li><strong>Commit Changes:</strong> Preview edits on the grid, then click <strong>Update</strong> (or <strong>Insert</strong>) to save to the timeline and refresh exported code.</li>
+      <li><strong>Import &amp; Bookmark:</strong> Paste a single frame or <code>const FRAMES = [...]</code> array into the code box and click outside to import, or press <strong>Ctrl+D</strong> to bookmark the URL hash.</li>
+    </ul>
+    <p class="about-credit">
+      UI layout, workflow, and glyph sets adapted from the original
+      <a href="https://xantorohara.github.io/led-matrix-editor" target="_blank" rel="noopener noreferrer">LED Matrix Editor by xantorohara</a>.
+    </p>
+  </dialog>
+  
+  <!-- Bottom Animation Timeline -->
+  <section class="panel timeline-panel">
+    <div class="timeline-controls">
+      <button type="button" id="btnPlay" class="primary">▶ Play</button>
+      <label class="delay-label">
+        Delay:
+        <input type="number" id="frameDelay" value="250" min="10" max="5000" step="10" />
+        ms
+      </label>
+      <span class="divider"></span>
+      <button type="button" id="btnClearFrames" title="Reset timeline to a single blank frame">✕ Clear All</button>
+      <span class="timeline-tip">Click a frame to edit • Drag frames to reorder • Ctrl+D to bookmark</span>
+    </div>
+    <div id="frameStrip" class="frame-strip"></div>
+  </section>
+
+  <script src="editor.js"></script>
+</body>
+</html>
