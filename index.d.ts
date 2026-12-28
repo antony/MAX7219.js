@@ -240,7 +240,8 @@ export declare class Max7219FontAdapter {
 
 /**
  * Font adapter for `oled-font-pack` font objects (`width <= 8`, `height <= 8`),
- * supporting dynamic multi-character ligature merging (e.g. `'3.'`, `'4:'`).
+ * supporting dynamic multi-character ligature merging (e.g. `'3.'`, `'4:'`) with internal caching
+ * that leaves the input font object unmutated.
  */
 export declare class OledFontAdapter {
   /** Underlying `oled-font-pack` font descriptor object. */
@@ -634,13 +635,14 @@ export declare class Max7219 {
   scroll(textOrBoards: string | BitboardInput[], options?: ScrollOptions): Promise<void>
 
   /**
-   * Renders a single character (or multi-character `oled-font-pack` ligature) onto a specific controller.
+   * Renders a single character, finite number (coerced to string), or multi-character `oled-font-pack` ligature
+   * onto a specific controller.
    *
    * @param controller - Zero-based logical controller index.
-   * @param letter - Character or multi-character ligature string to render.
+   * @param letter - Character, finite number, or multi-character ligature string to render.
    * @param options - Transform, font override, and byte-order options.
    */
-  letter(controller: number, letter: string, options?: RenderOptions): Promise<void>
+  letter(controller: number, letter: string | number, options?: RenderOptions): Promise<void>
 
   /**
    * Displays a static substring across the available controllers, padding unused trailing controllers with spaces.

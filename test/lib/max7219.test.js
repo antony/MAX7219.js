@@ -268,7 +268,6 @@ describe('Max7219', () => {
       assert.throws(() => { m.fontAdapter = 'nonexistent-font' }, TypeError)
       assert.throws(() => { m.fontAdapter = {} }, TypeError)
       assert.throws(() => { m.installFont('nonexistent-font') }, Error)
-
     })
   })
 
@@ -389,6 +388,33 @@ describe('Max7219', () => {
       assert.deepEqual(spiWrites.map(b => b[3]), [0x81, 0x42, 0x81, 0, 0, 0, 0, 0])
     })
 
+    it('coerces finite numeric values to strings in letter()', async () => {
+      const m = new Max7219({ controllerCount: 2, font: 'sinclair' })
+      const sinclairAdapter = Max7219.createFontAdapter('sinclair')
+
+      await m.letter(0, 7)
+      assert.deepEqual(spiWrites.map(b => b[1]), sinclairAdapter.getMatrix('7'))
+
+      spiWrites.length = 0
+      await m.letter(0, 0)
+      assert.deepEqual(spiWrites.map(b => b[1]), sinclairAdapter.getMatrix('0'))
+
+      // Multi-digit number merges glyphs when paired with an OledFontAdapter
+      const oledFont = {
+        width: 3,
+        height: 8,
+        lookup: [' ', '1', '2'],
+        fontData: [
+          0x00, 0x00, 0x00, // ' '
+          0x01, 0x01, 0x01, // '1'
+          0x10, 0x10, 0x10  // '2'
+        ]
+      }
+      spiWrites.length = 0
+      await m.letter(1, 12, { font: oledFont })
+      assert.deepEqual(spiWrites.map(b => b[3]), [0x11, 0x11, 0x11, 0, 0, 0, 0, 0])
+    })
+
     it('supports both options-object and legacy positional display(text, start, length, options) signatures', async () => {
       const m = new Max7219({ controllerCount: 4, font: 'sinclair' })
       const sinclairAdapter = Max7219.createFontAdapter('sinclair')
@@ -438,7 +464,12 @@ describe('Max7219', () => {
       await assert.rejects(async () => m.letter(undefined, 'A'), TypeError)
       await assert.rejects(async () => m.letter('0', 'A'), TypeError)
       await assert.rejects(async () => m.letter(2, 'A'), RangeError)
-      await assert.rejects(async () => m.letter(0, 123), TypeError)
+      await assert.rejects(async () => m.letter(0, NaN), TypeError)
+      await assert.rejects(async () => m.letter(0, Infinity), TypeError)
+      await assert.rejects(async () => m.letter(0, -Infinity), TypeError)
+      await assert.rejects(async () => m.letter(0, null), TypeError)
+      await assert.rejects(async () => m.letter(0, true), TypeError)
+      await assert.rejects(async () => m.letter(0, {}), TypeError)
       await assert.rejects(async () => m.letter(0, 'A', null), TypeError)
       await assert.rejects(async () => m.letter(0, 'A', []), TypeError)
       await assert.rejects(async () => m.letter(0, 'A', { lsbFirst: 'true' }), TypeError)

@@ -217,11 +217,12 @@ m.installFont(myOledFont)
 ```
 
 #### `letter(controller, char, [options])`
-Renders a single character (or multi-character `oled-font-pack` ligature) onto `controller`. Accepts all `set()` options plus `font` to override the font for a single call without mutating the instance font:
+Renders a single character, finite number (coerced to string, e.g., `7` → `'7'`), or multi-character `oled-font-pack` ligature onto `controller`. Accepts all `set()` options plus `font` to override the font for a single call without mutating the instance font:
 
 ```js
 await m.letter(0, 'A')
-await m.letter(1, 'B', { font: 'tiny', transform: Transforms.rotate180 })
+await m.letter(1, 7)
+await m.letter(2, 'B', { font: 'tiny', transform: Transforms.rotate180 })
 ```
 
 #### `display(text, [startOrOptions], [lengthOrOptions], [maybeOptions])`
@@ -370,7 +371,7 @@ Five built-in bitmap fonts are included via `getFont(fontName)`:
 * `'ukr'` — Cyrillic Ukrainian CP866/CP1125-style 8×8 font (`0x00`–`0xFF`)
 * `'tiny'` — Compact 4×8 bitmap font (`0x20`–`0x7F`)
 
-`OledFontAdapter` also supports `oled-font-pack` font objects (`width <= 8`, `height <= 8`) and dynamically merges multi-character strings (e.g., `'3.'`, `'4:'`) via bitwise OR into a single 8×8 glyph.
+`OledFontAdapter` also supports `oled-font-pack` font objects (`width <= 8`, `height <= 8`) and dynamically merges multi-character strings (e.g., `'3.'`, `'4:'`) via bitwise OR into a single 8×8 glyph, caching merged results internally without mutating the source font object.
 
 ### Bitboard Utilities (`Bitboard8x8`)
 
