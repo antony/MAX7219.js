@@ -28,12 +28,12 @@ describe('fontAdapter.js', () => {
       assert.deepEqual(adapter.getMatrix(''), [0, 0, 0, 0, 0, 0, 0, 0])
 
       // Exercise the charDataLength === 0 branch without polluting the shared font table
-      adapter.font[999] = []
+      adapter._font[999] = []
       try {
         const emptyMatrix = adapter.getMatrix(String.fromCharCode(999))
         assert.deepEqual(emptyMatrix, [0, 0, 0, 0, 0, 0, 0, 0])
       } finally {
-        delete adapter.font[999]
+        delete adapter._font[999]
       }
     })
   })
@@ -133,7 +133,7 @@ describe('fontAdapter.js', () => {
       )
     })
 
-    it('merges multi-character strings via bitwise OR and caches the merged glyph in lookup and fontData', () => {
+    it('merges multi-character strings via bitwise OR and caches the merged glyph without mutating the font', () => {
       const font = {
         width: 8,
         height: 8,
@@ -147,11 +147,13 @@ describe('fontAdapter.js', () => {
 
       const merged = adapter.getMatrix('3.')
       assert.deepEqual(merged, [0x41, 0x49, 0x49, 0x36, 0x00, 0x60, 0x60, 0x00])
-      assert.equal(font.lookup.includes('3.'), true)
+      assert.equal(font.lookup.includes('3.'), false)
+      assert.equal(font.fontData.length, 16)
+      assert.equal(adapter._mergedCache.has('3.'), true)
 
-      // Subsequent lookup hits the cached entry directly (lookupIndex >= 0)
+      // Subsequent lookup hits the cached entry directly
       const cached = adapter.getMatrix('3.')
-      assert.deepEqual(cached, merged)
+      assert.strictEqual(cached, merged)
     })
 
     it('returns an 8-byte zero matrix when getMatrix("") is called with an empty string', () => {
