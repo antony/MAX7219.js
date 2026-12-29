@@ -1,17 +1,34 @@
 {
   "name": "max7219-display",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Abstraction for the MAX7219 display driver controller",
   "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "docs/",
+    "docs-2026-editor/",
+    "lib/",
+    "test/",
+    "examples/"
+  ],
   "dependencies": {
     "pi-spi": "^1.2.1"
   },
   "scripts": {
-    "docs": "rollup -c ./docs/rollup.config.js"
+    "docs": "rollup -c ./docs/rollup.config.js",
+    "test": "node --test",
+    "test:spec": "node --test --test-reporter=spec",
+    "test:watch": "node --test --watch",
+    "test:coverage": "node --test --experimental-test-coverage"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/antony/MAX7219.js.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "keywords": [
     "hardware",
@@ -21,10 +38,13 @@
     "raspberrypi",
     "beaglebone",
     "black",
-    "spi"
+    "spi",
+    "led",
+    "matrix",
+    "oled-font-pack"
   ],
   "author": "Antony Jones",
-  "license": "MIT",
+  "license": "(MPL-2.0 AND MIT)",
   "bugs": {
     "url": "https://github.com/antony/MAX7219.js/issues"
   },
