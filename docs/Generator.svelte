@@ -27,8 +27,8 @@
 	<textarea bind:this={json}>
 	{JSON.stringify(
 		rotateOutputCW
-			? matrix.map((_, row) => matrix[0].map((__, col) => matrix[row][7 - col]))
-			: matrix.map((_, row) => matrix[0].map((__, col) => matrix[7 - col][7 - row]))
+			? matrix.map((_, row) => matrix[0].map((__, col) => matrix[row][col]))
+			: matrix.map((_, row) => matrix[0].map((__, col) => matrix[7 - col][row]))
 	)}
 	</textarea>
 
